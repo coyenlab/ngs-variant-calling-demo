@@ -1,0 +1,61 @@
+# ------------------------------------------------------------------
+# Large / regenerable data: never commit (≈47 GB locally)
+# ------------------------------------------------------------------
+
+# Reference genome, indexes, dbSNP
+supporting_files/
+
+# Raw reads (keep FastQC reports)
+VC/reads/*
+!VC/reads/*_fastqc.html
+
+# Alignments (keep small QC metrics)
+VC/aligned_reads/*
+!VC/aligned_reads/alignment_metrics.txt
+!VC/aligned_reads/insert_size_metrics.txt
+!VC/aligned_reads/insert_size_histogram.pdf
+
+# BQSR tables, VCFs and tables (keep the curated gene tables)
+VC/data/
+VC/results/*
+!VC/results/output_curated_variant.tsv
+!VC/results/output_curated_variant.csv
+
+# Run state
+VC/logs/
+VC/checkpoints/
+
+# Archived / superseded scripts (kept locally; history lives in git from here on)
+VC/scripts/temp/
+
+# Generic bioinformatics formats, in case they land elsewhere
+*.fastq
+*.fastq.gz
+*.fq.gz
+*.sam
+*.bam
+*.bai
+*.sbi
+*.cram
+*.crai
+*.vcf
+*.vcf.gz
+*.vcf.idx
+*.tbi
+
+# ...except the small test dataset (~3.6 MB), which IS committed
+!test/data/
+!test/data/**
+
+# ------------------------------------------------------------------
+# OS / editor / tooling
+# ------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+__pycache__/
+.ipynb_checkpoints/
+*.log

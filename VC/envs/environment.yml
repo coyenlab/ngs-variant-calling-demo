@@ -1,0 +1,27 @@
+# Portable environment for the Variant-Calling-Demo pipeline.
+# Create with:  conda env create -f VC/envs/environment.yml
+# Exact Linux versions of every package: ngs-tools-v2.linux-lock.yml
+#
+# Use only conda-forge + bioconda with strict priority. Mixing in the `defaults`
+# channel can swap gsl for an ABI-incompatible build and break bcftools.
+name: ngs-tools-v2
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - python=3.12
+  - gatk4=4.5.0.0
+  - bwa=0.7.17
+  - samtools=1.21
+  - bcftools=1.21
+  - htslib=1.21
+  - picard=3.3.0
+  - fastqc=0.12.1
+  - multiqc
+  - snpeff=5.2
+  - vcftools=0.1.16
+  - bedtools=2.31.1
+  - bowtie2
+  - trimmomatic=0.39
+  - tree
+  - r-base          # Picard CollectInsertSizeMetrics needs R to draw the histogram
