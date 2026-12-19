@@ -21,6 +21,10 @@ VC/results/*
 !VC/results/output_curated_variant.tsv
 !VC/results/output_curated_variant.csv
 
+# QC working files (keep only the MultiQC report; raw stats contain local paths)
+VC/qc/*
+!VC/qc/multiqc_report.html
+
 # Run state
 VC/logs/
 VC/checkpoints/

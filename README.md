@@ -42,6 +42,7 @@ flowchart LR
 | 1. Setup, download, QC, alignment, BQSR, calling | `VC/scripts/01_call_variants.sh` | wget, samtools, FastQC, BWA-MEM, GATK4 |
 | 2. Filtering, annotation, tables | `VC/scripts/02_filter_annotate.sh` | GATK4 VariantFiltration, SelectVariants, Funcotator, VariantsToTable |
 | 3. Gene extraction | `VC/scripts/03_curate_gene.sh` | awk |
+| 4. QC report | `VC/scripts/04_qc_report.sh` | samtools flagstat, bcftools stats, MultiQC |
 
 Every step writes a checkpoint (`VC/checkpoints/<step>.done`), so if a run is
 interrupted, starting the script again picks up where it stopped. To redo a step,
@@ -67,7 +68,9 @@ ngs-variant-calling-demo/
 │   ├── scripts/
 │   │   ├── 01_call_variants.sh
 │   │   ├── 02_filter_annotate.sh
-│   │   └── 03_curate_gene.sh
+│   │   ├── 03_curate_gene.sh
+│   │   └── 04_qc_report.sh
+│   ├── qc/             # MultiQC report (committed); raw stats files (git-ignored)
 │   ├── reads/          # FASTQ (git-ignored) + FastQC reports (committed)
 │   ├── aligned_reads/  # BAM/SAM (git-ignored) + alignment metrics (committed)
 │   ├── data/           # BQSR recalibration table (git-ignored)
@@ -143,6 +146,9 @@ conda run --no-capture-output -n ngs-tools-v2 bash VC/scripts/02_filter_annotate
 
 # 5. Extract one gene into TSV/CSV (default: NBPF1)
 bash VC/scripts/03_curate_gene.sh NBPF1
+
+# 6. Combined QC report (about 30 s)
+conda run --no-capture-output -n ngs-tools-v2 bash VC/scripts/04_qc_report.sh
 ```
 
 **Arguments and environment variables**
@@ -167,10 +173,16 @@ bash VC/scripts/03_curate_gene.sh NBPF1
 | `VC/results/analysis-ready-*-filteredGT-functotated.vcf` | The same, annotated with Funcotator |
 | `VC/results/output_{snps,indels}.table` | CHROM, POS, REF, ALT, AC, AN, DP, AF, FUNCOTATION |
 | `VC/results/output_curated_variant.{tsv,csv}` | One gene: 9 variant columns + 52 named Funcotator fields, one row per ALT allele |
+| `VC/qc/multiqc_report.html` | Combined QC: FastQC, BQSR, Picard, flagstat and bcftools stats in one page |
 
 ---
 
 ## Results (HG00096 / SRR062634, full genome)
+
+📊 **[Interactive QC report (MultiQC)](https://htmlpreview.github.io/?https://github.com/coyenlab/ngs-variant-calling-demo/blob/main/VC/qc/multiqc_report.html)**:
+read quality, base recalibration, alignment, insert size and variant statistics on one
+page. You can also download [`VC/qc/multiqc_report.html`](VC/qc/multiqc_report.html) and
+open it locally.
 
 **Alignment**
 
@@ -264,11 +276,11 @@ script location, so the repo works wherever it is cloned.
 - [x] Small test dataset plus CI (GitHub Actions: shellcheck + end-to-end smoke test)
 - [x] GATK indel filter `ReadPosRankSum < -20.0`; read group `SM:HG00096`, `LB:SRR062634`
       (existing BAM/VCF headers renamed with `samtools reheader` / `bcftools reheader`)
+- [x] **MultiQC** report combining FastQC, BQSR, Picard, flagstat and `bcftools stats`
 - [ ] Port to **Snakemake or Nextflow** for parallelism, cluster execution and
       automatic resumption.
 - [ ] **GVCF mode** (`-ERC GVCF`) plus `GenotypeGVCFs`, ready for more samples.
 - [ ] Scatter HaplotypeCaller by chromosome with `-L` to cut the ~16 h runtime.
-- [ ] **MultiQC** report combining FastQC, Picard and `bcftools stats`.
 - [ ] Use the GATK resource-bundle `Homo_sapiens_assembly38.fasta` with ALT-aware
       alignment.
 - [ ] For low-coverage data, consider **genotype imputation** against a reference panel
