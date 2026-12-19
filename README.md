@@ -213,7 +213,10 @@ the GATK guidance:
 | MQ | < 40.0 | n/a |
 | SOR | > 4.0 | > 10.0 |
 | MQRankSum | < −12.5 | n/a |
-| ReadPosRankSum | < −8.0 | n/a |
+| ReadPosRankSum | < −8.0 | < −20.0 |
+
+At this depth the indel `ReadPosRankSum` filter flags no sites (all 56 failing indels
+fail on QD). It is kept as a safeguard for deeper data.
 
 **Genotype depth filter sized to the coverage.** An earlier version required genotype
 `DP ≥ 10`. On this dataset that kept only **7,213 of 946,560** PASS SNPs (0.8 %), and
@@ -251,8 +254,6 @@ script location, so the repo works wherever it is cloned.
 - **Single sample, whole genome, no intervals.** HaplotypeCaller runs single-threaded
   over the whole genome (about 16 h on this machine). There is no GVCF/joint-genotyping
   step.
-- **Read group** uses `SM:SRR062634` rather than the sample ID `HG00096`, and has no
-  `LB` tag.
 - **The UCSC hg38 FASTA includes ALT contigs** (261), but BWA is run without ALT-aware
   post-processing.
 
@@ -261,6 +262,8 @@ script location, so the repo works wherever it is cloned.
 ## Possible improvements
 
 - [x] Small test dataset plus CI (GitHub Actions: shellcheck + end-to-end smoke test)
+- [x] GATK indel filter `ReadPosRankSum < -20.0`; read group `SM:HG00096`, `LB:SRR062634`
+      (existing BAM/VCF headers renamed with `samtools reheader` / `bcftools reheader`)
 - [ ] Port to **Snakemake or Nextflow** for parallelism, cluster execution and
       automatic resumption.
 - [ ] **GVCF mode** (`-ERC GVCF`) plus `GenotypeGVCFs`, ready for more samples.
@@ -268,8 +271,6 @@ script location, so the repo works wherever it is cloned.
 - [ ] **MultiQC** report combining FastQC, Picard and `bcftools stats`.
 - [ ] Use the GATK resource-bundle `Homo_sapiens_assembly38.fasta` with ALT-aware
       alignment.
-- [ ] Add the GATK indel filter `ReadPosRankSum < -20.0`; fix the read group
-      (`SM:HG00096`, `LB:`).
 - [ ] For low-coverage data, consider **genotype imputation** against a reference panel
       (e.g. GLIMPSE with 1000G).
 

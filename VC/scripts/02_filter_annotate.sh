@@ -116,6 +116,7 @@ if ! is_step_done "Filter_Variants"; then
         -filter-name "QD_filter" -filter "QD < 2.0" \
         -filter-name "FS_filter" -filter "FS > 200.0" \
         -filter-name "SOR_filter" -filter "SOR > 10.0" \
+        -filter-name "ReadPosRankSum_filter" -filter "ReadPosRankSum < -20.0" \
         -genotype-filter-expression "DP < ${gt_min_dp}" \
         -genotype-filter-name "DP_filter" \
         -genotype-filter-expression "GQ < ${gt_min_gq}" \

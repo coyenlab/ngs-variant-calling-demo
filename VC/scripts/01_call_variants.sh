@@ -19,6 +19,11 @@ ref="${ref_dir}/hg38.fa"
 known_sites="${ref_dir}/Homo_sapiens_assembly38.dbsnp138.vcf"
 aligned_reads="${base_dir}/VC/aligned_reads"
 reads="${base_dir}/VC/reads"
+
+# Read-group fields: SM is the biological sample (1000 Genomes ID); ID/LB identify the run.
+# (Earlier runs used SM:SRR062634; the existing BAM/VCF headers were renamed to HG00096.)
+sample_id="HG00096"
+run_id="SRR062634"
 results="${base_dir}/VC/results"
 data="${base_dir}/VC/data"
 log_dir="${base_dir}/VC/logs"
@@ -189,7 +194,7 @@ fi
 
 if ! is_step_done "bwa_mapping"; then
   log "Aligning reads with BWA-MEM..."
-  bwa mem -t 4 -R "@RG\tID:SRR062634\tPL:ILLUMINA\tSM:SRR062634" "${ref}" \
+  bwa mem -t 4 -R "@RG\tID:${run_id}\tLB:${run_id}\tPL:ILLUMINA\tSM:${sample_id}" "${ref}" \
     "${reads}/SRR062634_1.filt.fastq.gz" "${reads}/SRR062634_2.filt.fastq.gz" > "${aligned_reads}/SRR062634.paired.sam"
   check_status "BWA-MEM alignment failed"
 
