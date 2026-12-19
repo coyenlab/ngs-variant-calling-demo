@@ -35,10 +35,11 @@ jobs:
 
       - name: Tool versions
         run: |
-          gatk --version | head -3
-          bwa 2>&1 | grep Version
+          gatk --version | grep -m1 "GATK"
+          bwa 2>&1 | grep Version || true   # bwa with no arguments exits 1 by design
           samtools --version | head -1
           bcftools --version | head -1
+          Rscript --version
 
       - name: Run pipeline on chr20 test slice
         run: bash test/run_test.sh "$RUNNER_TEMP/vc-test"
